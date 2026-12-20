@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Downtown Video Games - Admin</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111;
+  background: #c9c9c9;
+}
+
+.page {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #c9c9c9;
+}
+
+.topbar {
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  padding: 10px 18px;
+  background: #0638c9;
+  color: white;
+}
+
+.brand-name { font-size: 17px; }
+
+.sign-out {
+  margin-left: auto;
+  border: 0;
+  border-radius: 12px;
+  background: white;
+  color: #111;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+
+.main {
+  flex: 0 0 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: start;
+  padding: 15px 20px 5px 0;
+}
+
+.sidebar {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.nav-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-link.active { text-decoration: underline; }
+
+.content-panel {
+  height: auto;
+  min-height: 45px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 2px solid #111;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.table-head {
+  flex: 0 0 45px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(50px, .8fr) minmax(65px, .8fr) minmax(125px, 1fr);
+  align-items: center;
+  padding: 0 15px;
+  column-gap: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  border-bottom: 1px solid #ddd;
+}
+
+.table-head span:last-child { text-align: center; }
+
+.table-body {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 0 15px 10px;
+  font-size: 16px;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(50px, .8fr) minmax(65px, .8fr) minmax(125px, 1fr);
+  align-items: center;
+  min-height: 56px;
+  column-gap: 8px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-link, .delete-link {
+  border: 0;
+  padding: 3px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.view-link { color: #0645ad; }
+.delete-link { color: #c00000; }
+
+.add-game {
+  padding: 12px 20px 18px 130px;
+}
+
+.add-game button {
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 15px;
+}
+
+.popup-content {
+  background: white;
+  padding: 30px;
+  border: 3px solid black;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.popup-content h2 { margin: 0 0 8px; }
+
+.popup-content input {
+  padding: 11px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  font-size: 15px;
+}
+
+.popup-content button {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.detail-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 16px;
+}
+
+.detail-row strong {
+  display: inline-block;
+  min-width: 85px;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.popup-actions button { flex: 1; }
+
+@media (max-width: 500px) {
+  .main {
+    grid-template-columns: 80px minmax(0, 1fr);
+    padding-right: 8px;
+  }
+
+  .sidebar { gap: 16px; }
+  .nav-link { font-size: 13px; }
+
+  .table-head, .table-row {
+    grid-template-columns: minmax(0, 1.2fr) 40px 48px 90px;
+    column-gap: 3px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .table-head, .table-body { font-size: 12px; }
+  .view-link, .delete-link { font-size: 11px; }
+  .actions { gap: 5px; }
+  .add-game { padding-left: 80px; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header class="topbar">
+  <div class="brand-name">Downtown Video Games</div>
+  <button class="sign-out" type="button" onclick="window.location.href='index.html'">Sign Out</button>
+</header>
+
+<main class="main">
+  <nav class="sidebar">
+    <button class="nav-link active" id="consolesTab" type="button">Consoles</button>
+    <button class="nav-link" id="gamesTab" type="button">Games</button>
+  </nav>
+
+  <section class="content-panel">
+    <div class="table-head">
+      <span>Item</span>
+      <span>Year</span>
+      <span>Price</span>
+      <span>Actions</span>
+    </div>
+    <div class="table-body" id="tableBody"></div>
+  </section>
+</main>
+
+<div class="add-game" id="addGameArea">
+  <button type="button" id="addGameButton">+ Add Console</button>
+</div>
+
+</div>
+
+<div id="addPopup" class="popup">
+  <div class="popup-content">
+    <h2 id="popupTitle">Add Console</h2>
+    <input id="itemInput" type="text" placeholder="Item">
+    <input id="yearInput" type="text" inputmode="numeric" placeholder="Release Year">
+    <input id="priceInput" type="text" placeholder="Price">
+    <div class="popup-actions">
+      <button id="saveButton">Save</button>
+      <button id="cancelButton">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="viewPopup" class="popup">
+  <div class="popup-content">
+    <h2>Item Details</h2>
+    <div class="detail-row"><strong>Item:</strong> <span id="detailItem"></span></div>
+    <div class="detail-row"><strong>Year:</strong> <span id="detailYear"></span></div>
+    <div class="detail-row"><strong>Price:</strong> <span id="detailPrice"></span></div>
+    <button id="closeViewButton">Close</button>
+  </div>
+</div>
+
+<div id="deletePopup" class="popup">
+  <div class="popup-content">
+    <h2>Confirm Deletion</h2>
+    <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+    <div class="popup-actions">
+      <button id="confirmDeleteButton">Yes</button>
+      <button id="cancelDeleteButton">No</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {
+  getDatabase, ref, onValue, push, set, remove
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA68vwTbcdsZXaEg1LiYAx68h49s5jYACw",
+  authDomain: "downtown-video-games.firebaseapp.com",
+  databaseURL: "https://downtown-video-games-default-rtdb.firebaseio.com",
+  projectId: "downtown-video-games",
+  storageBucket: "downtown-video-games.firebasestorage.app",
+  messagingSenderId: "490039425055",
+  appId: "1:490039425055:web:93a366c3783d0d7ac97d2a"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+let inventory = { consoles: [], games: [] };
+let currentSection = "consoles";
+let itemToDelete = null;
+
+const consolesTab = document.getElementById("consolesTab");
+const gamesTab = document.getElementById("gamesTab");
+const tableBody = document.getElementById("tableBody");
+const addPopup = document.getElementById("addPopup");
+const viewPopup = document.getElementById("viewPopup");
+const deletePopup = document.getElementById("deletePopup");
+const popupTitle = document.getElementById("popupTitle");
+const addGameButton = document.getElementById("addGameButton");
+
+const consolesRef = ref(database, "Consoles");
+const gamesRef = ref(database, "Games");
+
+onValue(consolesRef, (snapshot) => {
+  inventory.consoles = Object.entries(snapshot.val() || {})
+    .filter(([key, entry]) => entry.item)
+    .map(([key, entry]) => ({ ...entry, id: key }));
+  showSection(currentSection);
+});
+
+onValue(gamesRef, (snapshot) => {
+  inventory.games = Object.entries(snapshot.val() || {})
+    .filter(([key, entry]) => entry.item)
+    .map(([key, entry]) => ({ ...entry, id: key }));
+  showSection(currentSection);
+});
+
+function showSection(section) {
+  currentSection = section;
+  const showingConsoles = section === "consoles";
+
+  consolesTab.classList.toggle("active", showingConsoles);
+  gamesTab.classList.toggle("active", !showingConsoles);
+
+  addGameButton.textContent = showingConsoles
+    ? "+ Add Console" : "+ Add Game";
+
+  tableBody.replaceChildren();
+
+  inventory[section].forEach((entry) => {
+    const row = document.createElement("div");
+    row.className = "table-row";
+
+    [entry.item, entry.year, entry.price].forEach((value) => {
+      const cell = document.createElement("span");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const viewButton = document.createElement("button");
+    viewButton.className = "view-link";
+    viewButton.textContent = "View";
+    viewButton.type = "button";
+
+    viewButton.addEventListener("click", () => {
+      document.getElementById("detailItem").textContent = entry.item;
+      document.getElementById("detailYear").textContent = entry.year;
+      document.getElementById("detailPrice").textContent = entry.price;
+      viewPopup.style.display = "flex";
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-link";
+    deleteButton.textContent = "Delete";
+    deleteButton.type = "button";
+
+    deleteButton.addEventListener("click", () => {
+      itemToDelete = entry.id;
+      document.getElementById("deleteItemName").textContent = entry.item;
+      deletePopup.style.display = "flex";
+    });
+
+    actions.appendChild(viewButton);
+    actions.appendChild(deleteButton);
+    row.appendChild(actions);
+    tableBody.appendChild(row);
+  });
+}
+
+consolesTab.addEventListener("click", () => showSection("consoles"));
+gamesTab.addEventListener("click", () => showSection("games"));
+
+addGameButton.addEventListener("click", () => {
+  popupTitle.textContent = currentSection === "consoles"
+    ? "Add Console" : "Add Game";
+  addPopup.style.display = "flex";
+});
+
+document.getElementById("cancelButton").addEventListener("click", () => {
+  addPopup.style.display = "none";
+});
+
+document.getElementById("saveButton").addEventListener("click", async () => {
+  const item = document.getElementById("itemInput").value.trim();
+  const yearText = document.getElementById("yearInput").value.trim();
+  const year = Number(yearText);
+  const price = document.getElementById("priceInput").value.trim();
+
+  if (!item || !yearText || !Number.isInteger(year) || !price) {
+    alert("Please fill in all fields correctly.");
+    return;
+  }
+
+  const inventoryRef = ref(database,
+    currentSection === "consoles" ? "Consoles" : "Games");
+
+  try {
+    await set(push(inventoryRef), { item, year, price });
+
+    document.getElementById("itemInput").value = "";
+    document.getElementById("yearInput").value = "";
+    document.getElementById("priceInput").value = "";
+    addPopup.style.display = "none";
+  } catch (error) {
+    alert("Could not save the item: " + error.message);
+  }
+});
+
+document.getElementById("closeViewButton").addEventListener("click", () => {
+  viewPopup.style.display = "none";
+});
+
+document.getElementById("cancelDeleteButton").addEventListener("click", () => {
+  deletePopup.style.display = "none";
+  itemToDelete = null;
+});
+
+document.getElementById("confirmDeleteButton").addEventListener("click", async () => {
+  if (!itemToDelete) return;
+
+  const path = currentSection === "consoles" ? "Consoles" : "Games";
+
+  try {
+    await remove(ref(database, path + "/" + itemToDelete));
+    deletePopup.style.display = "none";
+    itemToDelete = null;
+  } catch (error) {
+    alert("Could not delete the item: " + error.message);
+  }
+});
+
+showSection("consoles");
+</script>
+
+</body>
+</html>
